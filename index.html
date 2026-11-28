@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="zh-CN" data-type="software">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="page-type" content="software">
+  <meta name="site-kind" content="software">
+  <meta name="description" content="误差分析题库交互练习：单选、多选即时判断，简答题关键词自测。">
+  <meta name="theme-color" content="#f2eee5">
+  <title>误差分析 · 刷题台</title>
+  <link rel="stylesheet" href="styles.css?v=20261128a">
+</head>
+<body>
+  <a class="skip-link" href="#question-view">跳到题目</a>
+  <noscript>
+    <div style="margin:0;padding:16px 20px;background:#fff3d9;color:#3f3a2c;font:13px/1.8 Microsoft YaHei,sans-serif">
+      当前页面没有执行 JavaScript。请保存后用 Chrome、Safari 或 Edge 打开，不要用微信/QQ 内置预览。
+    </div>
+  </noscript>
+
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="回到题库首页">
+      <span class="brand-mark" aria-hidden="true">误</span>
+      <span class="brand-copy">
+        <strong>误差分析</strong>
+        <span>刷题台</span>
+      </span>
+    </a>
+
+    <nav class="mode-tabs" aria-label="题型切换">
+      <button class="mode-tab" type="button" data-mode="single">
+        <span>单选</span><b id="tab-single-count">409</b>
+      </button>
+      <button class="mode-tab" type="button" data-mode="multi">
+        <span>多选</span><b id="tab-multi-count">152</b>
+      </button>
+      <button class="mode-tab" type="button" data-mode="short">
+        <span>简答</span><b id="tab-short-count">59</b>
+      </button>
+      <button class="mode-tab" type="button" data-mode="calc">
+        <span>计算</span><b id="tab-calc-count">7</b>
+      </button>
+    </nav>
+
+    <div class="top-actions">
+      <div class="mini-stat" aria-live="polite">
+        <span>已练</span>
+        <strong id="global-answered">0</strong>
+        <i></i>
+        <span>正确率</span>
+        <strong id="global-accuracy">—</strong>
+      </div>
+      <button class="icon-button" id="help-button" type="button" aria-label="查看使用说明">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="9"></circle>
+          <path d="M9.7 9.2a2.5 2.5 0 1 1 3.2 2.4c-.7.3-.9.8-.9 1.5"></path>
+          <path d="M12 16.7h.01"></path>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="shell">
+    <aside class="rail">
+      <div class="rail-heading">
+        <p class="eyebrow">Exam practice desk</p>
+        <h1>按题型练，按范围抽。</h1>
+        <p class="lede">每组只取一小把题。选完立即判分，错题自动留下复练。</p>
+      </div>
+
+      <section class="rail-block type-block" aria-labelledby="type-heading">
+        <div class="block-heading">
+          <h2 id="type-heading">题型</h2>
+          <span id="type-total">409 题</span>
+        </div>
+        <div class="type-list">
+          <button class="type-row" type="button" data-mode="single">
+            <span class="type-symbol" aria-hidden="true">單</span>
+            <span class="type-copy">
+              <b>单选题</b>
+              <small>一个正确答案</small>
+            </span>
+            <strong>409</strong>
+          </button>
+          <button class="type-row" type="button" data-mode="multi">
+            <span class="type-symbol" aria-hidden="true">多</span>
+            <span class="type-copy">
+              <b>多选题</b>
+              <small>全部选对才得分</small>
+            </span>
+            <strong>152</strong>
+          </button>
+          <button class="type-row" type="button" data-mode="short">
+            <span class="type-symbol" aria-hidden="true">答</span>
+            <span class="type-copy">
+              <b>简答题</b>
+              <small>关键词覆盖自测</small>
+            </span>
+            <strong>59</strong>
+          </button>
+          <button class="type-row" type="button" data-mode="calc">
+            <span class="type-symbol" aria-hidden="true">计</span>
+            <span class="type-copy">
+              <b>计算题</b>
+              <small>公式与完整步骤</small>
+            </span>
+            <strong>7</strong>
+          </button>
+        </div>
+      </section>
+
+      <section class="rail-block" aria-labelledby="filter-heading">
+        <div class="block-heading">
+          <h2 id="filter-heading">练习范围</h2>
+          <button class="text-button" id="reset-filters" type="button">全部</button>
+        </div>
+
+        <label class="field">
+          <span>章节 / 来源</span>
+          <select id="section-select">
+            <option value="all">全部章节</option>
+          </select>
+        </label>
+
+        <div class="split-fields">
+          <label class="field compact">
+            <span>每组题数</span>
+            <select id="size-select">
+              <option value="10">10 题</option>
+              <option value="20" selected>20 题</option>
+              <option value="30">30 题</option>
+              <option value="50">50 题</option>
+            </select>
+          </label>
+          <label class="switch-field">
+            <span>乱序</span>
+            <input id="shuffle-toggle" type="checkbox" checked>
+            <span class="switch" aria-hidden="true"></span>
+          </label>
+        </div>
+
+        <button class="primary-button" id="start-button" type="button">
+          <span>抽一组开始</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M5 12h14"></path>
+            <path d="m14 7 5 5-5 5"></path>
+          </svg>
+        </button>
+        <button class="secondary-button" id="wrong-button" type="button">
+          错题重练
+          <span id="wrong-count">0</span>
+        </button>
+        <button class="secondary-button" id="favorite-button" type="button">
+          收藏重练
+          <span id="favorite-count">0</span>
+        </button>
+      </section>
+
+      <section class="overall-card" aria-labelledby="overall-heading">
+        <div class="overall-top">
+          <div>
+            <p class="eyebrow">全部记录</p>
+            <h2 id="overall-heading">学习进度</h2>
+          </div>
+          <span class="overall-rate" id="overall-rate">0%</span>
+        </div>
+        <div class="meter" aria-hidden="true">
+          <span id="overall-meter"></span>
+        </div>
+        <div class="overall-numbers">
+          <button class="overall-stat" type="button" data-record-kind="seen">
+            <b id="overall-seen">0</b><span>已碰过</span>
+          </button>
+          <button class="overall-stat" type="button" data-record-kind="correct">
+            <b id="overall-correct">0</b><span>判断正确</span>
+          </button>
+          <button class="overall-stat" type="button" data-record-kind="wrong">
+            <b id="overall-wrong">0</b><span>待复习</span>
+          </button>
+        </div>
+        <p class="overall-hint">点数字查看题号，再点题号跳题。</p>
+      </section>
+
+      <div class="record-toolbar" aria-label="记录备份">
+        <button class="record-tool" id="export-records" type="button">导出记录</button>
+        <button class="record-tool" id="import-records" type="button">导入记录</button>
+        <button class="record-tool" id="import-clipboard" type="button">从剪贴板导入</button>
+        <input id="import-records-file" type="file" accept=".json,application/json" hidden>
+      </div>
+      <button class="clear-button" id="clear-button" type="button">清空本机记录</button>
+    </aside>
+
+    <section class="practice" id="question-view" aria-live="polite">
+      <div class="practice-top">
+        <div class="crumbs">
+          <span id="crumb-mode">单选题</span>
+          <i aria-hidden="true"></i>
+          <span id="crumb-section">全部章节</span>
+        </div>
+        <button class="bookmark-button" id="bookmark-button" type="button" aria-pressed="false" aria-label="收藏本题">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M6.5 4.5h11v15l-5.5-3.8-5.5 3.8z"></path>
+          </svg>
+          <span>收藏</span>
+        </button>
+      </div>
+
+      <div class="board" id="board">
+        <div class="empty-state">
+          <span class="empty-symbol">20</span>
+          <h2>准备一组新题</h2>
+          <p>从左侧选择题型与范围，点“抽一组开始”。</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>题库共 561 道可交互选择题，另有 59 道简答复习题和 7 道计算题。</p>
+    <p>12 道纯公式题因原 Word 公式无法提取为文本，本页暂未收录。</p>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <dialog class="help-dialog" id="help-dialog">
+    <form method="dialog" class="dialog-card">
+      <div class="dialog-top">
+        <p class="eyebrow">How it works</p>
+        <button class="dialog-close" value="close" aria-label="关闭说明">×</button>
+      </div>
+      <h2>四类题，四种练法。</h2>
+      <div class="help-grid">
+        <article>
+          <b>01</b>
+          <h3>单选 / 多选</h3>
+          <p>选项可点选。单选题改选即替换；多选题可勾选多个。提交后立即显示对错和正确答案；也可直接看答案，但本题不计分。</p>
+        </article>
+        <article>
+          <b>02</b>
+          <h3>简答题</h3>
+          <p>先自己输入，再展开参考答案。页面只计算关键词覆盖，不把措辞不同误判成错误；最后由你自行标记掌握情况。</p>
+        </article>
+        <article>
+          <b>03</b>
+          <h3>计算题</h3>
+          <p>先写公式和关键步骤，再展开完整解答。数据表、中间结果、修约后的最终不确定度都会给出。</p>
+        </article>
+        <article>
+          <b>04</b>
+          <h3>快捷键</h3>
+          <p>A–D 选择选项，Enter 提交或下一题，← → 切换题目。输入简答文字时快捷键自动停用。</p>
+        </article>
+      </div>
+      <button class="primary-button wide" value="close">开始练题</button>
+    </form>
+  </dialog>
+
+  <dialog class="records-dialog" id="records-dialog">
+    <form method="dialog" class="dialog-card records-card">
+      <div class="dialog-top">
+        <p class="eyebrow">全部记录</p>
+        <button class="dialog-close" value="close" aria-label="关闭题号清单">×</button>
+      </div>
+      <h2 id="records-title">已碰过</h2>
+      <p class="records-summary" id="records-summary">共 0 题</p>
+      <div class="records-legend" id="records-legend" hidden>
+        <span class="legend-done">已做</span>
+        <span class="legend-todo">未做</span>
+      </div>
+      <div class="records-grid" id="records-grid"></div>
+    </form>
+  </dialog>
+
+  <script src="data.js?v=20261128a"></script>
+  <script src="app.js?v=20261128a"></script>
+  <script>
+    window.setTimeout(function () {
+      var board = document.getElementById("board");
+      if (board && !board.querySelector(".question-card, .summary-card, .empty-state")) {
+        board.innerHTML = '<div style="padding:28px;line-height:1.9;font:14px Microsoft YaHei,sans-serif">' +
+          '<strong>浏览器没有执行页面脚本。</strong><br>' +
+          '请不要用微信/QQ 内置预览打开。保存文件后，选择用 Chrome、Safari 或 Edge 打开；手机浏览器也请更新到较新版本。' +
+          '</div>';
+      }
+    }, 1200);
+  </script>
+</body>
+</html>
