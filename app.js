@@ -1538,6 +1538,36 @@
     }
   }
 
+  async function restoreFromHash() {
+    const prefix = "#records=";
+    if (!window.location.hash.startsWith(prefix)) return false;
+    try {
+      const encoded = window.location.hash.slice(prefix.length);
+      const normalized = encoded.replace(/-/g, "+").replace(/_/g, "/");
+      const padded = normalized + "=".repeat((4 - (normalized.length % 4)) % 4);
+      const binary = atob(padded);
+      const bytes = Uint8Array.from(binary, (character) => character.charCodeAt(0));
+      const incoming = JSON.parse(new TextDecoder().decode(bytes));
+      const summary = mergeImportedStore(incoming);
+      saveStore(true);
+      window.history.replaceState(
+        {},
+        "",
+        window.location.pathname + window.location.search,
+      );
+      pendingRestoreNotice =
+        `已恢复旧记录：${summary.history} 道有历史，${summary.bookmarks} 道收藏。`;
+    } catch (error) {
+      window.history.replaceState(
+        {},
+        "",
+        window.location.pathname + window.location.search,
+      );
+      pendingRestoreNotice = `恢复失败：${error.message}`;
+    }
+    return true;
+  }
+
   function exportRecords() {
     const payload = {
       version: 2,
@@ -1613,8 +1643,10 @@
     renderAll();
   }
 
-  restoreFromQuery().finally(() => {
-    initialize();
-    if (pendingRestoreNotice) showToast(pendingRestoreNotice);
-  });
+  restoreFromHash()
+    .then((handled) => (handled ? true : restoreFromQuery()))
+    .finally(() => {
+      initialize();
+      if (pendingRestoreNotice) showToast(pendingRestoreNotice);
+    });
 })();
