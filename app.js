@@ -535,6 +535,17 @@
           (_, offset) => pool[(poolIndex + offset) % pool.length].id,
         )
       : [id];
+    if (pool.length) {
+      const sequenceMode = groupSource === "bank" ? mode : "all";
+      const sequenceKey = [
+        sequenceMode,
+        "all",
+        groupSize,
+        groupSource,
+      ].join("|");
+      store.sequential[sequenceKey] =
+        (poolIndex + deck.length) % pool.length;
+    }
     const prior = store.session && store.session.responses
       ? store.session.responses[id]
       : null;
@@ -556,6 +567,63 @@
       finished: false,
     };
     if (els.recordsDialog.open) els.recordsDialog.close();
+    saveStore(true);
+    renderAll();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function startSourceSession(source) {
+    const sourceIds = new Set(
+      source === "wrong" ? store.wrongIds : store.bookmarks,
+    );
+    const pool = allItems
+      .filter((item) => sourceIds.has(item.id))
+      .slice()
+      .sort((left, right) => left.number - right.number);
+    if (!pool.length) {
+      showToast(
+        source === "wrong"
+          ? "当前没有待复习的错题。"
+          : "当前没有收藏的题目。",
+      );
+      return;
+    }
+    const groupSize = Math.max(1, Number(store.settings.size) || 20);
+    const sequenceKey = ["all", "all", groupSize, source].join("|");
+    const start =
+      (Number(store.sequential[sequenceKey]) || 0) % pool.length;
+    const deck = Array.from(
+      { length: Math.min(groupSize, pool.length) },
+      (_, offset) => pool[(start + offset) % pool.length].id,
+    );
+    store.sequential[sequenceKey] = (start + deck.length) % pool.length;
+    const first = itemMap.get(deck[0]);
+    const mode =
+      first?.type === "多选题"
+        ? "multi"
+        : first?.type === "简答题"
+          ? "short"
+          : first?.type === "计算题"
+            ? "calc"
+            : "single";
+    store.settings = {
+      ...store.settings,
+      mode,
+      section: "all",
+      size: groupSize,
+      shuffle: false,
+    };
+    store.session = {
+      mode,
+      section: "all",
+      size: groupSize,
+      shuffle: false,
+      source,
+      deck,
+      index: 0,
+      responses: {},
+      finished: false,
+    };
     saveStore(true);
     renderAll();
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -1042,6 +1110,12 @@
   function summaryHTML() {
     const session = currentSession();
     const stats = sessionStats();
+    const repeatLabel =
+      session.source === "wrong"
+        ? "再来一组错题"
+        : session.source === "bookmarked"
+          ? "再来一组收藏"
+          : "再来一组";
     const title =
       stats.rate >= 85
         ? "这组题，稳。"
@@ -1065,7 +1139,7 @@
               <div><b>${stats.unanswered}</b><span>未作答</span></div>
             </div>
             <div class="summary-actions">
-              <button class="primary-button" id="again-button" type="button">再来一组</button>
+              <button class="primary-button" id="again-button" type="button">${repeatLabel}</button>
               ${
                 stats.wrongIds.length
                   ? `<button class="secondary-button" id="session-wrong-button" type="button">重练本组错题 <span>${stats.wrongIds.length}</span></button>`
@@ -1306,10 +1380,15 @@
         return;
       }
       if (event.target.closest("#again-button")) {
-        startSession({
-          ...store.settings,
-          source: "bank",
-        });
+        const source = currentSession()?.source || "bank";
+        if (source === "wrong" || source === "bookmarked") {
+          startSourceSession(source);
+        } else {
+          startSession({
+            ...store.settings,
+            source: "bank",
+          });
+        }
         return;
       }
       if (event.target.closest("#session-wrong-button")) {
