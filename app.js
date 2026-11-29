@@ -630,16 +630,15 @@
   }
 
   function renderGlobalStats() {
-    const records = Object.values(store.history);
-    const attempts = records.reduce((sum, record) => sum + (record.attempts || 0), 0);
-    const correct = records.reduce((sum, record) => sum + (record.correct || 0), 0);
     const groups = recordGroups();
     const seen = groups.seen.length;
-    const accuracy = attempts ? Math.round((correct / attempts) * 100) : 0;
+    const accuracy = seen
+      ? Math.round((groups.correct.length / seen) * 100)
+      : 0;
     const coverage = Math.round((seen / allItems.length) * 100);
 
     els.globalAnswered.textContent = String(seen);
-    els.globalAccuracy.textContent = attempts ? `${accuracy}%` : "—";
+    els.globalAccuracy.textContent = seen ? `${accuracy}%` : "—";
     els.overallRate.textContent = `${accuracy}%`;
     els.overallMeter.style.width = `${coverage}%`;
     els.overallSeen.textContent = String(seen);
