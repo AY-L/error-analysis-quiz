@@ -386,12 +386,17 @@
 
   function renderRecordList(kind = recordKind) {
     const typeMode = kind.startsWith("type:") ? kind.slice(5) : null;
+    const sourceMode = kind.startsWith("source:") ? kind.slice(7) : null;
     const meta = typeMode
       ? {
           title: `${MODE_META[typeMode]?.label || "题目"}题号`,
           empty: "这个题型暂时没有题目。",
         }
-      : RECORD_META[kind];
+      : sourceMode === "wrong"
+        ? { title: "错题重练题号", empty: "当前没有待复习的错题。" }
+        : sourceMode === "bookmarked"
+          ? { title: "收藏重练题号", empty: "当前没有收藏的题目。" }
+          : RECORD_META[kind];
     let items;
     let doneSet;
     if (typeMode) {
@@ -408,6 +413,14 @@
           .filter((item) => Number(store.history[item.id]?.attempts) > 0)
           .map((item) => item.id),
       );
+    } else if (sourceMode === "wrong") {
+      const wrong = new Set(store.wrongIds);
+      items = allItems.filter((item) => wrong.has(item.id));
+      doneSet = new Set(items.map((item) => item.id));
+    } else if (sourceMode === "bookmarked") {
+      const bookmarked = new Set(store.bookmarks);
+      items = allItems.filter((item) => bookmarked.has(item.id));
+      doneSet = new Set(items.map((item) => item.id));
     } else {
       items = recordGroups()[kind] || [];
       doneSet = new Set(items.map((item) => item.id));
@@ -418,6 +431,9 @@
       const done = items.filter((item) => doneSet.has(item.id)).length;
       els.recordsSummary.textContent =
         `共 ${items.length} 题 · 已做 ${done} · 未做 ${items.length - done}`;
+    } else if (sourceMode) {
+      els.recordsSummary.textContent =
+        `共 ${items.length} 题，点击题号开始连续练习。`;
     } else {
       els.recordsSummary.textContent = `共 ${items.length} 题，点击题号跳转。`;
     }
@@ -433,7 +449,11 @@
             ? item.section
             : item.sourcePill || item.type;
         const done = doneSet.has(item.id);
-        const status = typeMode ? `${done ? "✓ 已做" : "未做"} · ` : "";
+        const status = sourceMode
+          ? `${sourceMode === "wrong" ? "错题" : "收藏"} · `
+          : typeMode
+            ? `${done ? "✓ 已做" : "未做"} · `
+            : "";
         return `
           <button class="record-jump ${done ? "is-done" : "is-todo"}" type="button" data-jump-id="${escapeHTML(item.id)}" aria-label="${recordNumber(item)}，${done ? "已做" : "未做"}，跳转">
             <b>${recordNumber(item)}</b>
@@ -464,6 +484,11 @@
     showRecordDialog(`type:${mode}`);
   }
 
+  function openSourceRecords(source) {
+    if (!["wrong", "bookmarked"].includes(source)) return;
+    showRecordDialog(`source:${source}`);
+  }
+
   function jumpToRecord(id) {
     const item = itemMap.get(id);
     if (!item) {
@@ -480,15 +505,25 @@
             : "calc";
     const section =
       mode === "short" || mode === "calc" ? "all" : item.section;
-    const pool = (
-      mode === "short"
-        ? shortQuestions
-        : mode === "calc"
-          ? calcQuestions
-          : choiceQuestions.filter((question) => question.type === item.type)
-    )
-      .slice()
-      .sort((left, right) => left.number - right.number);
+    let groupSource = "bank";
+    let pool;
+    if (recordKind === "wrong" || recordKind === "source:wrong") {
+      groupSource = "wrong";
+      const wrong = new Set(store.wrongIds);
+      pool = allItems.filter((question) => wrong.has(question.id));
+    } else if (recordKind === "source:bookmarked") {
+      groupSource = "bookmarked";
+      const bookmarked = new Set(store.bookmarks);
+      pool = allItems.filter((question) => bookmarked.has(question.id));
+    } else {
+      pool =
+        mode === "short"
+          ? shortQuestions
+          : mode === "calc"
+            ? calcQuestions
+            : choiceQuestions.filter((question) => question.type === item.type);
+    }
+    pool = pool.slice().sort((left, right) => left.number - right.number);
     const groupSize = Math.max(1, Number(store.settings.size) || 20);
     const poolIndex = Math.max(
       0,
@@ -514,7 +549,7 @@
       section: "all",
       size: groupSize,
       shuffle: false,
-      source: "bank",
+      source: groupSource,
       deck,
       index: 0,
       responses: prior ? { [id]: prior } : {},
@@ -1380,11 +1415,11 @@
     });
 
     els.wrongButton.addEventListener("click", () => {
-      startSession({ ...store.settings, source: "wrong" });
+      openSourceRecords("wrong");
     });
 
     els.favoriteButton.addEventListener("click", () => {
-      startSession({ ...store.settings, source: "bookmarked" });
+      openSourceRecords("bookmarked");
     });
 
     els.overallStats.forEach((button) => {
