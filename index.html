@@ -177,6 +177,9 @@
           <button class="overall-stat" type="button" data-record-kind="wrong">
             <b id="overall-wrong">0</b><span>待复习</span>
           </button>
+          <button class="overall-stat" type="button" data-record-kind="mastered">
+            <b id="overall-mastered">0</b><span>已掌握</span>
+          </button>
         </div>
         <p class="overall-hint">点数字查看题号，再点题号跳题。</p>
       </section>
@@ -197,12 +200,15 @@
           <i aria-hidden="true"></i>
           <span id="crumb-section">全部章节</span>
         </div>
-        <button class="bookmark-button" id="bookmark-button" type="button" aria-pressed="false" aria-label="收藏本题">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M6.5 4.5h11v15l-5.5-3.8-5.5 3.8z"></path>
-          </svg>
-          <span>收藏</span>
-        </button>
+        <div class="question-tools">
+          <button class="bookmark-button" id="bookmark-button" type="button" aria-pressed="false" aria-label="收藏本题">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M6.5 4.5h11v15l-5.5-3.8-5.5 3.8z"></path>
+            </svg>
+            <span>收藏</span>
+          </button>
+          <button class="mastered-button" id="mastered-button" type="button" aria-pressed="false">标记已掌握</button>
+        </div>
       </div>
 
       <div class="board" id="board">
@@ -271,8 +277,8 @@
     </form>
   </dialog>
 
-  <script src="data.js?v=20261128e"></script>
-  <script src="app.js?v=20261128e"></script>
+  <script src="data.js?v=20261130b"></script>
+  <script src="app.js?v=20261130b"></script>
   <script>
     window.setTimeout(function () {
       var board = document.getElementById("board");

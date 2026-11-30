@@ -18,6 +18,7 @@
     seen: { title: "已碰过", empty: "还没有提交过答案的题目。" },
     correct: { title: "判断正确", empty: "还没有处于“判断正确”状态的题目。" },
     wrong: { title: "待复习", empty: "当前没有待复习的题目。" },
+    mastered: { title: "已掌握", empty: "还没有手动标记为已掌握的题目。" },
   };
 
   const choiceQuestions = DATA.questions;
@@ -45,6 +46,7 @@
     resetFilters: document.getElementById("reset-filters"),
     clearButton: document.getElementById("clear-button"),
     bookmarkButton: document.getElementById("bookmark-button"),
+    masteredButton: document.getElementById("mastered-button"),
     typeTotal: document.getElementById("type-total"),
     crumbMode: document.getElementById("crumb-mode"),
     crumbSection: document.getElementById("crumb-section"),
@@ -55,6 +57,7 @@
     overallSeen: document.getElementById("overall-seen"),
     overallCorrect: document.getElementById("overall-correct"),
     overallWrong: document.getElementById("overall-wrong"),
+    overallMastered: document.getElementById("overall-mastered"),
     overallStats: Array.from(document.querySelectorAll(".overall-stat")),
     recordsDialog: document.getElementById("records-dialog"),
     recordsTitle: document.getElementById("records-title"),
@@ -81,6 +84,7 @@
     history: {},
     wrongIds: [],
     bookmarks: [],
+    mastered: [],
     sequential: {},
     session: null,
   });
@@ -96,6 +100,7 @@
         history: parsed.history || {},
         wrongIds: Array.isArray(parsed.wrongIds) ? parsed.wrongIds : [],
         bookmarks: Array.isArray(parsed.bookmarks) ? parsed.bookmarks : [],
+        mastered: Array.isArray(parsed.mastered) ? parsed.mastered : [],
         sequential:
           parsed.sequential && typeof parsed.sequential === "object"
             ? parsed.sequential
@@ -171,12 +176,21 @@
     }
     if (source === "wrong") {
       const wrong = new Set(store.wrongIds);
-      pool = pool.filter((item) => wrong.has(item.id));
+      pool = pool.filter(
+        (item) => wrong.has(item.id) && !isMastered(item),
+      );
     } else if (source === "bookmarked") {
       const bookmarked = new Set(store.bookmarks);
       pool = pool.filter((item) => bookmarked.has(item.id));
     }
+    if (source !== "bookmarked") {
+      pool = pool.filter((item) => !isMastered(item));
+    }
     return pool;
+  }
+
+  function isMastered(item) {
+    return store.mastered.includes(item.id);
   }
 
   function normalizeSection(section) {
@@ -210,6 +224,10 @@
     const start = shouldShuffle
       ? 0
       : (Number(store.sequential[sequenceKey]) || 0) % Math.max(1, ordered.length);
+    if (!ordered.length) {
+      showToast("这个范围已经没有需要练习的题目了，已掌握的题可从题型题号中主动复习。");
+      return null;
+    }
     const deck = ordered.slice(start, start + groupSize).map((item) => item.id);
     if (!shouldShuffle && ordered.length) {
       store.sequential[sequenceKey] = (start + groupSize) % ordered.length;
@@ -368,16 +386,21 @@
     const wrongSet = new Set(
       store.wrongIds.filter((id) => itemMap.has(id)),
     );
+    const masteredSet = new Set(store.mastered);
     const seen = allItems.filter((item) => {
       const record = store.history[item.id];
       return record && Number(record.attempts) > 0;
     });
     const correct = seen.filter((item) => {
       const record = store.history[item.id];
-      return !wrongSet.has(item.id) && Number(record.correct) > 0;
+      return (
+        !wrongSet.has(item.id) &&
+        Number(record.correct) > 0
+      );
     });
     const wrong = allItems.filter((item) => wrongSet.has(item.id));
-    return { seen, correct, wrong };
+    const mastered = allItems.filter((item) => masteredSet.has(item.id));
+    return { seen, correct, wrong, mastered };
   }
 
   function recordNumber(item) {
@@ -429,8 +452,9 @@
     els.recordsTitle.textContent = meta.title;
     if (typeMode) {
       const done = items.filter((item) => doneSet.has(item.id)).length;
+      const mastered = items.filter((item) => isMastered(item)).length;
       els.recordsSummary.textContent =
-        `共 ${items.length} 题 · 已做 ${done} · 未做 ${items.length - done}`;
+        `共 ${items.length} 题 · 已做 ${done} · 未做 ${items.length - done} · 已掌握 ${mastered}`;
     } else if (sourceMode) {
       els.recordsSummary.textContent =
         `共 ${items.length} 题，点击题号开始连续练习。`;
@@ -449,6 +473,7 @@
             ? item.section
             : item.sourcePill || item.type;
         const done = doneSet.has(item.id);
+        const mastered = isMastered(item);
         const status = sourceMode
           ? `${sourceMode === "wrong" ? "错题" : "收藏"} · `
           : typeMode
@@ -457,7 +482,7 @@
         return `
           <button class="record-jump ${done ? "is-done" : "is-todo"}" type="button" data-jump-id="${escapeHTML(item.id)}" aria-label="${recordNumber(item)}，${done ? "已做" : "未做"}，跳转">
             <b>${recordNumber(item)}</b>
-            <small>${status}${escapeHTML(item.type)} · ${escapeHTML(section)}</small>
+            <small>${status}${mastered ? "✓ 已掌握 · " : ""}${escapeHTML(item.type)} · ${escapeHTML(section)}</small>
           </button>
         `;
       })
@@ -577,7 +602,11 @@
       source === "wrong" ? store.wrongIds : store.bookmarks,
     );
     const pool = allItems
-      .filter((item) => sourceIds.has(item.id))
+      .filter(
+        (item) =>
+          sourceIds.has(item.id) &&
+          (source === "bookmarked" || !isMastered(item)),
+      )
       .slice()
       .sort((left, right) => left.number - right.number);
     if (!pool.length) {
@@ -644,6 +673,9 @@
     els.overallSeen.textContent = String(seen);
     els.overallCorrect.textContent = String(groups.correct.length);
     els.overallWrong.textContent = String(groups.wrong.length);
+    if (els.overallMastered) {
+      els.overallMastered.textContent = String(groups.mastered.length);
+    }
     els.wrongCount.textContent = String(groups.wrong.length);
     els.favoriteCount.textContent = String(store.bookmarks.length);
     if (els.recordsDialog && els.recordsDialog.open) {
@@ -659,6 +691,12 @@
     els.bookmarkButton.setAttribute("aria-label", active ? "取消收藏本题" : "收藏本题");
     const label = els.bookmarkButton.querySelector("span");
     if (label) label.textContent = active ? "已收藏" : "收藏";
+    if (els.masteredButton) {
+      const mastered = Boolean(item && store.mastered.includes(item.id));
+      els.masteredButton.disabled = !item;
+      els.masteredButton.setAttribute("aria-pressed", String(mastered));
+      els.masteredButton.textContent = mastered ? "重新练习" : "标记已掌握";
+    }
   }
 
   function navHTML() {
@@ -1330,6 +1368,24 @@
     renderBookmark();
   }
 
+  function toggleMastered() {
+    const item = currentItem();
+    if (!item) return;
+    const mastered = new Set(store.mastered);
+    if (mastered.has(item.id)) {
+      mastered.delete(item.id);
+      showToast("已恢复为需要练习。");
+    } else {
+      mastered.add(item.id);
+      store.wrongIds = store.wrongIds.filter((id) => id !== item.id);
+      showToast("已标记掌握，之后自动抽题会跳过。");
+    }
+    store.mastered = Array.from(mastered);
+    renderGlobalStats();
+    saveStore(true);
+    renderBookmark();
+  }
+
   function bindBoardEvents() {
     els.board.addEventListener("click", (event) => {
       const option = event.target.closest("[data-letter]");
@@ -1523,6 +1579,7 @@
     });
 
     els.bookmarkButton.addEventListener("click", toggleBookmark);
+    els.masteredButton.addEventListener("click", toggleMastered);
     els.helpButton.addEventListener("click", () => els.helpDialog.showModal());
 
     els.clearButton.addEventListener("click", () => {
@@ -1619,6 +1676,12 @@
     store.bookmarks = Array.from(
       new Set([...store.bookmarks, ...(incoming.bookmarks || [])]),
     );
+    store.mastered = Array.from(
+      new Set([...store.mastered, ...(incoming.mastered || [])]),
+    );
+    store.wrongIds = store.wrongIds.filter(
+      (questionId) => !store.mastered.includes(questionId),
+    );
     store.sequential = {
       ...store.sequential,
       ...(incoming.sequential || {}),
@@ -1689,6 +1752,7 @@
       history: store.history,
       wrongIds: store.wrongIds,
       bookmarks: store.bookmarks,
+      mastered: store.mastered,
       sequential: store.sequential,
     };
     const blob = new Blob([JSON.stringify(payload, null, 2)], {

@@ -616,7 +616,7 @@ svg {
 
 .overall-numbers {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   gap: 10px;
 }
 
@@ -703,6 +703,7 @@ svg {
 
 .practice-top {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   min-height: 38px;
@@ -737,6 +738,14 @@ svg {
   font-size: 10px;
 }
 
+.question-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+}
+
 .bookmark-button svg {
   width: 16px;
   height: 16px;
@@ -756,6 +765,28 @@ svg {
 
 .bookmark-button[aria-pressed="true"] svg {
   fill: currentColor;
+}
+
+.mastered-button {
+  min-height: 34px;
+  padding: 0 11px;
+  color: var(--teal);
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font-size: 10px;
+}
+
+.mastered-button:hover {
+  color: var(--ink);
+  background: var(--panel);
+  border-color: var(--line-strong);
+}
+
+.mastered-button[aria-pressed="true"] {
+  color: var(--teal);
+  background: var(--teal-wash);
+  border-color: #b7d2c8;
 }
 
 .board {
