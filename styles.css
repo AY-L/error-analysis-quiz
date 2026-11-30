@@ -770,6 +770,8 @@ svg {
 .mastered-button {
   display: inline-flex;
   align-items: center;
+  flex: none;
+  white-space: nowrap;
   gap: 5px;
   min-height: 36px;
   padding: 0 11px;
@@ -781,6 +783,8 @@ svg {
 }
 
 .mastered-button svg {
+  display: block;
+  flex: none;
   width: 16px;
   height: 16px;
   fill: none;
