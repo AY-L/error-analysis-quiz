@@ -4,6 +4,17 @@
 
 固定公网地址：`https://ay-l.github.io/error-analysis-quiz/`
 
+## 更新发布规则
+
+每次修改题库或页面后，必须自动完成全部发布步骤，用户无需再次要求：
+
+1. 运行 `build_quiz_data.py`（若题库数据变化）和 `build_standalone.py`。
+2. 将 `app.js`、`index.html`、`styles.css`、`data.js` 同步到 `..\_publish-error-analysis`。
+3. 提交并推送到 `AY-L/error-analysis-quiz` 的 `main` 分支。
+4. 等待 GitHub Pages 显示 `built`，回读固定网址，核验对应版本号与新功能。
+5. 同步电脑版交付目录和手机离线版。
+6. 最后告知用户已发布，不需要用户再提醒同步。
+
 ## 手机 / 平板
 
 ### 最省事：离线单文件
