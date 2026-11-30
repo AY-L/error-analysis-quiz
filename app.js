@@ -184,7 +184,9 @@
       pool = pool.filter((item) => bookmarked.has(item.id));
     }
     if (source !== "bookmarked") {
-      pool = pool.filter((item) => !isMastered(item));
+      pool = pool.filter(
+        (item) => !isMastered(item) && !item.incompleteSource,
+      );
     }
     return pool;
   }
