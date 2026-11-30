@@ -768,25 +768,42 @@ svg {
 }
 
 .mastered-button {
-  min-height: 34px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 36px;
   padding: 0 11px;
   color: var(--teal);
   background: transparent;
-  border: 1px solid var(--line);
+  border: 1px solid transparent;
   border-radius: 8px;
   font-size: 10px;
 }
 
+.mastered-button svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
+}
+
 .mastered-button:hover {
-  color: var(--ink);
+  color: var(--teal);
   background: var(--panel);
-  border-color: var(--line-strong);
+  border-color: var(--line);
 }
 
 .mastered-button[aria-pressed="true"] {
   color: var(--teal);
   background: var(--teal-wash);
-  border-color: #b7d2c8;
+  border-color: rgba(57, 112, 94, 0.2);
+}
+
+.mastered-button[aria-pressed="true"] svg {
+  stroke-width: 2.4;
 }
 
 .board {

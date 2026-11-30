@@ -695,7 +695,12 @@
       const mastered = Boolean(item && store.mastered.includes(item.id));
       els.masteredButton.disabled = !item;
       els.masteredButton.setAttribute("aria-pressed", String(mastered));
-      els.masteredButton.textContent = mastered ? "重新练习" : "标记已掌握";
+      els.masteredButton.setAttribute(
+        "aria-label",
+        mastered ? "取消已掌握，恢复练习" : "标记本题已掌握",
+      );
+      const label = els.masteredButton.querySelector("span");
+      if (label) label.textContent = mastered ? "已掌握" : "掌握";
     }
   }
 
