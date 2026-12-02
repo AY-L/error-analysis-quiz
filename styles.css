@@ -301,6 +301,49 @@ svg {
   line-height: 1.7;
 }
 
+.search-launch {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 42px;
+  margin: 14px 0 4px;
+  padding: 0 12px;
+  color: var(--ink-soft);
+  background: rgba(251, 249, 244, 0.72);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  font-size: 11px;
+  text-align: left;
+}
+
+.search-launch:hover {
+  color: var(--ink);
+  background: var(--panel);
+  border-color: var(--line-strong);
+}
+
+.search-launch svg {
+  flex: none;
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-width: 1.8;
+}
+
+.search-launch kbd {
+  margin-left: auto;
+  padding: 2px 6px;
+  color: var(--muted);
+  background: var(--paper-deep);
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  font-family: inherit;
+  font-size: 9px;
+}
+
 .rail-block {
   padding: 22px 0;
   border-bottom: 1px solid var(--line);
@@ -1843,6 +1886,133 @@ svg {
   color: var(--ink);
   background: transparent;
   border: 0;
+}
+
+.search-dialog {
+  width: min(720px, calc(100vw - 28px));
+  max-height: calc(100vh - 40px);
+  padding: 0;
+  overflow: auto;
+  color: var(--ink);
+  background: transparent;
+  border: 0;
+}
+
+.search-dialog::backdrop {
+  background: rgba(24, 34, 29, 0.52);
+  backdrop-filter: blur(6px);
+}
+
+.search-card > h2 {
+  max-width: none;
+  margin-bottom: 16px;
+}
+
+.search-box {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 0 13px;
+  background: #fbfaf6;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+}
+
+.search-box:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(174, 67, 45, 0.09);
+}
+
+.search-box svg {
+  flex: none;
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: var(--muted);
+  stroke-linecap: round;
+  stroke-width: 1.8;
+}
+
+.search-box input {
+  width: 100%;
+  min-height: 46px;
+  padding: 0;
+  color: var(--ink);
+  background: transparent;
+  border: 0;
+  outline: 0;
+  font-size: 13px;
+}
+
+.search-summary {
+  margin: 11px 0 12px;
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.search-results {
+  display: grid;
+  gap: 7px;
+  max-height: min(56vh, 520px);
+  overflow: auto;
+}
+
+.search-result {
+  display: grid;
+  gap: 5px;
+  padding: 10px 12px;
+  text-align: left;
+  background: #fbfaf6;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+}
+
+.search-result:hover {
+  background: #fffdf8;
+  border-color: var(--accent);
+}
+
+.search-result-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.search-result-head b {
+  color: var(--accent-dark);
+  font-family: var(--serif);
+  font-size: 12px;
+}
+
+.search-result-head small {
+  color: var(--muted);
+  font-size: 9px;
+}
+
+.search-result p {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 10px;
+  line-height: 1.65;
+}
+
+.search-result mark {
+  padding: 0 1px;
+  color: var(--ink);
+  background: #f6dfae;
+  border-radius: 2px;
+}
+
+.search-empty {
+  margin: 0;
+  padding: 26px 16px;
+  color: var(--muted);
+  text-align: center;
+  background: #fbfaf6;
+  border: 1px dashed var(--line-strong);
+  border-radius: 10px;
+  font-size: 11px;
 }
 
 .records-dialog::backdrop {

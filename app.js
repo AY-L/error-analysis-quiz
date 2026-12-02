@@ -68,6 +68,12 @@
     importRecords: document.getElementById("import-records"),
     importClipboard: document.getElementById("import-clipboard"),
     importRecordsFile: document.getElementById("import-records-file"),
+    searchButton: document.getElementById("search-button"),
+    searchDialog: document.getElementById("search-dialog"),
+    searchClose: document.getElementById("search-close"),
+    searchInput: document.getElementById("search-input"),
+    searchSummary: document.getElementById("search-summary"),
+    searchResults: document.getElementById("search-results"),
     helpButton: document.getElementById("help-button"),
     helpDialog: document.getElementById("help-dialog"),
     toast: document.getElementById("toast"),
@@ -516,7 +522,128 @@
     showRecordDialog(`source:${source}`);
   }
 
-  function jumpToRecord(id) {
+  function modeForItem(item) {
+    if (item.type === "多选题") return "multi";
+    if (item.type === "简答题") return "short";
+    if (item.type === "计算题") return "calc";
+    return "single";
+  }
+
+  function escapeRegExp(text) {
+    return String(text).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  }
+
+  function searchTerms(query) {
+    return String(query)
+      .trim()
+      .toLowerCase()
+      .split(/\s+/)
+      .filter(Boolean);
+  }
+
+  function itemSearchFields(item) {
+    const fields = [];
+    if (item.body) fields.push(item.body);
+    if (item.prompt) fields.push(item.prompt);
+    if (item.title) fields.push(item.title);
+    for (const option of item.options || []) fields.push(option.text);
+    if (item.answer) fields.push(item.answer);
+    if (Array.isArray(item.keywords)) fields.push(item.keywords.join(" "));
+    return fields;
+  }
+
+  function searchItems(query) {
+    const terms = searchTerms(query);
+    if (!terms.length) return [];
+    return allItems
+      .map((item) => {
+        const fields = itemSearchFields(item);
+        const haystack = fields.join("\n").toLowerCase();
+        if (!terms.every((term) => haystack.includes(term))) return null;
+        const source =
+          fields.find((field) => field.toLowerCase().includes(terms[0])) ||
+          fields[0] ||
+          "";
+        const lower = source.toLowerCase();
+        const hit = lower.indexOf(terms[0]);
+        const start = Math.max(0, hit - 32);
+        let snippet = source.slice(start, start + 120);
+        if (start > 0) snippet = `…${snippet}`;
+        if (start + 120 < source.length) snippet += "…";
+        return { item, snippet };
+      })
+      .filter(Boolean);
+  }
+
+  function highlightSearchText(text, terms) {
+    if (!terms.length) return escapeHTML(text);
+    const pattern = new RegExp(
+      `(${terms.map(escapeRegExp).join("|")})`,
+      "gi",
+    );
+    return String(text)
+      .split(pattern)
+      .map((part, index) =>
+        index % 2 ? `<mark>${escapeHTML(part)}</mark>` : escapeHTML(part),
+      )
+      .join("");
+  }
+
+  function renderSearchResults(query) {
+    const terms = searchTerms(query);
+    if (!terms.length) {
+      els.searchSummary.textContent = "输入关键词开始搜索";
+      els.searchResults.innerHTML = "";
+      return;
+    }
+    const matches = searchItems(query);
+    els.searchSummary.textContent = matches.length
+      ? `找到 ${matches.length} 道题${matches.length > 80 ? "，显示前 80 道" : ""}`
+      : `没有找到包含“${query.trim()}”的题目`;
+    if (!matches.length) {
+      els.searchResults.innerHTML =
+        '<p class="search-empty">换个关键词试试，例如“不确定度”“格拉布斯”“修约”。</p>';
+      return;
+    }
+    els.searchResults.innerHTML = matches
+      .slice(0, 80)
+      .map(({ item, snippet }) => {
+        const status = item.incompleteSource
+          ? "数据缺失"
+          : isMastered(item)
+            ? "已掌握"
+            : store.wrongIds.includes(item.id)
+              ? "待复习"
+              : "";
+        return `
+          <button class="search-result" type="button" data-search-id="${escapeHTML(item.id)}">
+            <span class="search-result-head">
+              <b>${recordNumber(item)}</b>
+              <small>${escapeHTML(item.type)}${item.section ? ` · ${escapeHTML(item.section)}` : ""}${status ? ` · ${status}` : ""}</small>
+            </span>
+            <p>${highlightSearchText(snippet, terms)}</p>
+          </button>
+        `;
+      })
+      .join("");
+  }
+
+  function openSearch() {
+    if (!els.searchDialog) return;
+    renderSearchResults(els.searchInput.value);
+    if (typeof els.searchDialog.showModal === "function") {
+      els.searchDialog.showModal();
+    } else {
+      els.searchDialog.setAttribute("open", "");
+    }
+    window.setTimeout(() => {
+      els.searchInput.focus();
+      els.searchInput.select();
+    }, 30);
+  }
+
+  function jumpToRecord(id, kindOverride) {
+    const jumpKind = kindOverride || recordKind;
     const item = itemMap.get(id);
     if (!item) {
       showToast("这道题已不在当前题库中。");
@@ -534,11 +661,11 @@
       mode === "short" || mode === "calc" ? "all" : item.section;
     let groupSource = "bank";
     let pool;
-    if (recordKind === "wrong" || recordKind === "source:wrong") {
+    if (jumpKind === "wrong" || jumpKind === "source:wrong") {
       groupSource = "wrong";
       const wrong = new Set(store.wrongIds);
       pool = allItems.filter((question) => wrong.has(question.id));
-    } else if (recordKind === "source:bookmarked") {
+    } else if (jumpKind === "source:bookmarked") {
       groupSource = "bookmarked";
       const bookmarked = new Set(store.bookmarks);
       pool = allItems.filter((question) => bookmarked.has(question.id));
@@ -1602,7 +1729,13 @@
 
   function bindKeyboard() {
     document.addEventListener("keydown", (event) => {
-      if (els.helpDialog.open || (els.recordsDialog && els.recordsDialog.open)) return;
+      if (
+        els.helpDialog.open ||
+        (els.recordsDialog && els.recordsDialog.open) ||
+        (els.searchDialog && els.searchDialog.open)
+      ) {
+        return;
+      }
       const tag = document.activeElement ? document.activeElement.tagName : "";
       if (["INPUT", "TEXTAREA", "SELECT"].includes(tag)) return;
       const session = currentSession();
@@ -1650,6 +1783,32 @@
       if (file) importRecords(file);
     });
     document.documentElement.dataset.recordTools = "ready";
+  }
+
+  function bindSearch() {
+    els.searchButton.addEventListener("click", openSearch);
+    els.searchClose.addEventListener("click", () => els.searchDialog.close());
+    els.searchInput.addEventListener("input", () =>
+      renderSearchResults(els.searchInput.value),
+    );
+    els.searchResults.addEventListener("click", (event) => {
+      const target = event.target.closest("[data-search-id]");
+      if (!target) return;
+      const item = itemMap.get(target.dataset.searchId);
+      if (!item) return;
+      els.searchDialog.close();
+      jumpToRecord(item.id, `type:${modeForItem(item)}`);
+    });
+    document.addEventListener("keydown", (event) => {
+      if (event.key !== "/" || els.searchDialog.open) return;
+      if (els.helpDialog.open || (els.recordsDialog && els.recordsDialog.open)) {
+        return;
+      }
+      const tag = document.activeElement ? document.activeElement.tagName : "";
+      if (["INPUT", "TEXTAREA", "SELECT"].includes(tag)) return;
+      event.preventDefault();
+      openSearch();
+    });
   }
 
   function mergeImportedStore(incoming) {
@@ -1821,6 +1980,7 @@
     populateSections();
     bindBoardEvents();
     bindRecordTools();
+    bindSearch();
     bindControls();
     bindKeyboard();
     ensureSession();

@@ -8,7 +8,7 @@
   <meta name="description" content="误差分析题库交互练习：单选、多选即时判断，简答题关键词自测。">
   <meta name="theme-color" content="#f2eee5">
   <title>误差分析 · 刷题台</title>
-  <link rel="stylesheet" href="styles.css?v=20261130d">
+  <link rel="stylesheet" href="styles.css?v=20261130e">
 </head>
 <body>
   <a class="skip-link" href="#question-view">跳到题目</a>
@@ -67,6 +67,15 @@
         <h1>按题型练，按范围抽。</h1>
         <p class="lede">每组只取一小把题。选完立即判分，错题自动留下复练。</p>
       </div>
+
+      <button class="search-launch" id="search-button" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="11" cy="11" r="6.5"></circle>
+          <path d="m16 16 4.2 4.2"></path>
+        </svg>
+        <span>搜索题目</span>
+        <kbd>/</kbd>
+      </button>
 
       <section class="rail-block type-block" aria-labelledby="type-heading">
         <div class="block-heading">
@@ -282,8 +291,27 @@
     </form>
   </dialog>
 
-  <script src="data.js?v=20261130d"></script>
-  <script src="app.js?v=20261130d"></script>
+  <dialog class="search-dialog" id="search-dialog">
+    <div class="dialog-card search-card">
+      <div class="dialog-top">
+        <p class="eyebrow">Search</p>
+        <button class="dialog-close" id="search-close" type="button" aria-label="关闭搜索">×</button>
+      </div>
+      <h2>搜索题目</h2>
+      <div class="search-box">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="11" cy="11" r="6.5"></circle>
+          <path d="m16 16 4.2 4.2"></path>
+        </svg>
+        <input id="search-input" type="search" placeholder="输入关键词，空格分隔多个词，如：不确定度 修约" autocomplete="off" spellcheck="false">
+      </div>
+      <p class="search-summary" id="search-summary">输入关键词开始搜索</p>
+      <div class="search-results" id="search-results"></div>
+    </div>
+  </dialog>
+
+  <script src="data.js?v=20261130e"></script>
+  <script src="app.js?v=20261130e"></script>
   <script>
     window.setTimeout(function () {
       var board = document.getElementById("board");
