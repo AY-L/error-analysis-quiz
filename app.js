@@ -547,7 +547,7 @@
     if (item.prompt) fields.push(item.prompt);
     if (item.title) fields.push(item.title);
     for (const option of item.options || []) fields.push(option.text);
-    if (item.answer) fields.push(item.answer);
+    if (item.type === "简答题" && item.answer) fields.push(item.answer);
     if (Array.isArray(item.keywords)) fields.push(item.keywords.join(" "));
     return fields;
   }
